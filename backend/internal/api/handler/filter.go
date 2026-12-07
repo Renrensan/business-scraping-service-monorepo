@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"business-scraping-service/backend/internal/model"
+	"business-scraping-service/backend/internal/utils"
 	"github.com/google/uuid"
 )
 
@@ -27,6 +28,11 @@ func parseBusinessFilter(q url.Values) model.BusinessFilter {
 		SortOrder: q.Get("sort_order"),
 		Page:      page,
 		PageSize:  pageSize,
+	}
+
+	// phone: any format ("+62 812-3456-7890", "081234567890", a WhatsApp JID's "6281234567890").
+	if v := strings.TrimSpace(q.Get("phone")); v != "" {
+		filter.Phone = phoneFilterDigits(v)
 	}
 
 	// "keywords" (multi) plus the legacy single "keyword" param.
@@ -86,6 +92,28 @@ func parseBusinessFilter(q url.Values) model.BusinessFilter {
 	}
 
 	return filter
+}
+
+// phoneFilterDigits normalises a phone number the way stored numbers are compared (see
+// repository.phoneDigitsSQL). A WhatsApp JID like "6281234567890@s.whatsapp.net" works too.
+func phoneFilterDigits(v string) string {
+	if i := strings.IndexByte(v, '@'); i > 0 {
+		v = v[:i]
+	}
+	if n, _, ok := utils.ToWhatsAppNumber(v); ok {
+		return strings.TrimPrefix(n, "+")
+	}
+	// Not a number we can normalise: compare the bare digits, so it simply matches nothing odd.
+	var sb strings.Builder
+	for _, r := range v {
+		if r >= '0' && r <= '9' {
+			sb.WriteRune(r)
+		}
+	}
+	if sb.Len() == 0 {
+		return "-" // no digits at all: match nothing rather than ignore the filter
+	}
+	return sb.String()
 }
 
 func parseBoolParam(q url.Values, key string) *bool {

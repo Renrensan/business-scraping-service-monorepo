@@ -98,6 +98,7 @@ type BusinessLead struct {
 
 type BusinessFilter struct {
 	Search     string
+	Phone      string // international digits without "+", e.g. "6281234567890"
 	Category   string
 	City       string
 	State      string

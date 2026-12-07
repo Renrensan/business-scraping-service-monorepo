@@ -269,3 +269,15 @@ func TestUpsertPersistsScrapeKeywords(t *testing.T) {
 		}
 	}
 }
+
+func TestBuildBusinessWherePhone(t *testing.T) {
+	sql, args := buildBusinessWhere(model.BusinessFilter{Phone: "6281234567890", Search: "kopi"})
+	if len(args) != 2 || args[1] != "6281234567890" {
+		t.Fatalf("phone should be the second arg, got %#v", args)
+	}
+	for _, want := range []string{"$2", "primary_phone", "jsonb_typeof(phones) = 'array' THEN phones ELSE '[]'::jsonb", "lead_contacts c", "c.phone"} {
+		if !strings.Contains(sql, want) {
+			t.Errorf("phone clause missing %q: %s", want, sql)
+		}
+	}
+}

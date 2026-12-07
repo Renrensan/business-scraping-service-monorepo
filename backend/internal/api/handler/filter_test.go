@@ -30,3 +30,20 @@ func TestParseBusinessFilterMultiValues(t *testing.T) {
 		t.Error("absent has_email should stay nil")
 	}
 }
+
+func TestPhoneFilterDigits(t *testing.T) {
+	for in, want := range map[string]string{
+		"0812-3456-7890":               "6281234567890",
+		"+62 812 3456 7890":            "6281234567890",
+		"6281234567890":                "6281234567890",
+		"6281234567890@s.whatsapp.net": "6281234567890",
+		"(0361) 123456":                "62361123456",
+		"+44 20 7946 0958":             "442079460958",
+		"12":                           "12",
+		"abc":                          "-",
+	} {
+		if got := phoneFilterDigits(in); got != want {
+			t.Errorf("phoneFilterDigits(%q) = %q, want %q", in, got, want)
+		}
+	}
+}

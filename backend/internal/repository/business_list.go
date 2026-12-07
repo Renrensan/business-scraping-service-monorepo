@@ -15,6 +15,16 @@ import (
 	"business-scraping-service/backend/internal/model"
 )
 
+// phoneDigitsSQL is col as international digits without "+", the same form as the phone filter
+// (see utils.ToWhatsAppNumber): "0812-3456-7890" and "+62 812 3456 7890" both become "6281234567890".
+func phoneDigitsSQL(col string) string {
+	d := "regexp_replace(COALESCE(" + col + ", ''), '[^0-9]', '', 'g')"
+	return "(CASE WHEN " + d + " LIKE '00%' THEN substr(" + d + ", 3)" +
+		" WHEN " + d + " LIKE '0%' THEN '62' || substr(" + d + ", 2)" +
+		" WHEN " + d + " LIKE '8%' THEN '62' || " + d +
+		" ELSE " + d + " END)"
+}
+
 // buildBusinessWhere turns a BusinessFilter into a SQL WHERE expression and its positional args.
 func buildBusinessWhere(filter model.BusinessFilter) (string, []any) {
 	whereClauses := []string{"1=1"}
@@ -27,6 +37,16 @@ func buildBusinessWhere(filter model.BusinessFilter) (string, []any) {
 			OR EXISTS (SELECT 1 FROM lead_contacts c WHERE c.lead_id = business_leads.id
 			           AND (c.name ILIKE $%[1]d OR c.phone ILIKE $%[1]d OR c.email ILIKE $%[1]d OR c.role ILIKE $%[1]d)))`, argIdx))
 		args = append(args, "%"+filter.Search+"%")
+		argIdx++
+	}
+	if filter.Phone != "" {
+		// Matches the lead's main number, any other listed number, or a contact person's number,
+		// whatever format each was saved in ("0812-3456-7890", "+62 812…", "62812…").
+		whereClauses = append(whereClauses, fmt.Sprintf(`(%[2]s = $%[1]d
+			OR EXISTS (SELECT 1 FROM jsonb_array_elements_text(CASE WHEN jsonb_typeof(phones) = 'array' THEN phones ELSE '[]'::jsonb END) p WHERE %[3]s = $%[1]d)
+			OR EXISTS (SELECT 1 FROM lead_contacts c WHERE c.lead_id = business_leads.id AND %[4]s = $%[1]d))`,
+			argIdx, phoneDigitsSQL("primary_phone"), phoneDigitsSQL("p"), phoneDigitsSQL("c.phone")))
+		args = append(args, filter.Phone)
 		argIdx++
 	}
 	if filter.Category != "" {

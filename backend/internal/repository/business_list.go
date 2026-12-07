@@ -355,8 +355,10 @@ func (r *BusinessRepository) list(ctx context.Context, filter model.BusinessFilt
 	}, nil
 }
 
-// exportMaxRows is the safety cap on rows returned by a single export.
-const exportMaxRows = 10000
+// exportMaxRows is a safety cap on rows returned by a single export. It is deliberately far
+// above any realistic lead count so exports are never silently truncated. One query is used
+// (not batches) because the sort order isn't unique, so offset batches could repeat/skip rows.
+const exportMaxRows = 1000000
 
 // GetAllForExport returns every lead matching the filter (all pages), up to exportMaxRows.
 func (r *BusinessRepository) GetAllForExport(ctx context.Context, filter model.BusinessFilter) ([]*model.BusinessLead, error) {

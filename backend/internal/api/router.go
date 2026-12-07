@@ -24,11 +24,13 @@ type Handlers struct {
 	Scoring  *handler.ScoringHandler
 	Contact  *handler.ContactHandler
 	Admin    *handler.AdminHandler
+	APIKey   *handler.APIKeyHandler
 }
 
 type Services struct {
-	Auth  *service.AuthService
-	Audit *middleware.Recorder
+	Auth    *service.AuthService
+	APIKeys *service.APIKeyService
+	Audit   *middleware.Recorder
 }
 
 func CreateRouter(cfg *config.Config, h *Handlers, s *Services) http.Handler {
@@ -60,9 +62,9 @@ func CreateRouter(cfg *config.Config, h *Handlers, s *Services) http.Handler {
 		api.Get("/system/health", h.System.GetHealth)
 		api.Head("/system/health", h.System.GetHealth)
 
-		// Protected Routes (Session Required)
+		// Protected Routes (login session, or an API key limited by service.APIKeyAllows)
 		api.Group(func(protected chi.Router) {
-			protected.Use(middleware.AuthMiddleware(s.Auth))
+			protected.Use(middleware.AuthMiddleware(s.Auth, s.APIKeys))
 			protected.Use(s.Audit.Audit) // records every change (and export) with the admin who made it
 
 			// Admins and audit log
@@ -70,6 +72,14 @@ func CreateRouter(cfg *config.Config, h *Handlers, s *Services) http.Handler {
 			protected.Post("/admins", h.Admin.Create)
 			protected.Patch("/admins/{id}", h.Admin.Update)
 			protected.Get("/audit", h.Admin.Audit)
+
+			// API keys for tools (e.g. the WhatsApp bot); dashboard only, keys can't manage keys
+			protected.Get("/api-keys", h.APIKey.List)
+			protected.Post("/api-keys", h.APIKey.Create)
+			protected.Delete("/api-keys/{id}", h.APIKey.Revoke)
+
+			// What an AI assistant needs to use this API: instructions and tool definitions
+			protected.Get("/ai/manifest", h.Scoring.AIManifest)
 
 			// Auth Me & Logout
 			protected.Get("/auth/me", h.Auth.GetMe)

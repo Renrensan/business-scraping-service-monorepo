@@ -145,6 +145,7 @@ func main() {
 
 	// 9. Initialize Services
 	authSvc := service.NewAuthService(adminRepo, sessionStore)
+	apiKeySvc := service.NewAPIKeyService(repository.NewAPIKeyRepository(dbPool))
 	jobSvc := service.NewJobService(jobRepo, jobQueue)
 	businessSvc := service.NewBusinessService(businessRepo, scoringRepo, contactRepo)
 	exportSvc := service.NewExportService(businessRepo)
@@ -166,11 +167,13 @@ func main() {
 		Scoring:  handler.NewScoringHandler(service.NewScoringService(scoringRepo, scorer)),
 		Contact:  handler.NewContactHandler(service.NewContactService(contactRepo)),
 		Admin:    handler.NewAdminHandler(adminSvc, auditRepo),
+		APIKey:   handler.NewAPIKeyHandler(apiKeySvc),
 	}
 
 	services := &api.Services{
-		Auth:  authSvc,
-		Audit: auditRecorder,
+		Auth:    authSvc,
+		APIKeys: apiKeySvc,
+		Audit:   auditRecorder,
 	}
 
 	// 11. Build HTTP Router & Server

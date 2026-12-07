@@ -274,6 +274,43 @@ export interface AdminUser {
   last_login_at?: string;
 }
 
+export type ApiKeyAccess = 'read' | 'read_write';
+
+export interface ApiKey {
+  id: string;
+  admin_id: string;
+  admin_name: string;
+  name: string;
+  prefix: string;
+  access: ApiKeyAccess;
+  created_at: string;
+  expires_at?: string;
+  last_used_at?: string;
+  last_used_ip: string;
+  revoked_at?: string;
+}
+
+/** Returned once, when the key is created: the only time the full key is available. */
+export interface CreatedApiKey extends ApiKey {
+  key: string;
+}
+
+export interface AITool {
+  name: string;
+  description: string;
+  input_schema: Record<string, unknown>;
+  http: { method: string; path: string; query?: string[]; body?: string[]; body_defaults?: Record<string, unknown> };
+}
+
+/** GET /ai/manifest: what an AI assistant needs to use the API. */
+export interface AIManifest {
+  version: number;
+  base_path: string;
+  auth: { type: string; header: string; format: string };
+  instructions: string;
+  tools: AITool[];
+}
+
 export interface AuditEntry {
   id: number;
   created_at: string;

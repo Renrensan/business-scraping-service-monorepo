@@ -79,13 +79,17 @@ func (h *AuthHandler) GetMe(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	utils.RespondJSON(w, http.StatusOK, map[string]any{
+	me := map[string]any{
 		"adminId":      session.AdminID,
 		"username":     session.Username,
 		"email":        session.Email,
 		"createdAt":    session.CreatedAt,
 		"lastActiveAt": session.LastActiveAt,
-	})
+	}
+	if session.APIKeyID != nil { // called with an API key: say which one, so a tool can check itself
+		me["apiKey"] = map[string]any{"id": session.APIKeyID, "name": session.APIKeyName, "access": session.APIKeyAccess}
+	}
+	utils.RespondJSON(w, http.StatusOK, me)
 }
 
 func (h *AuthHandler) Logout(w http.ResponseWriter, r *http.Request) {

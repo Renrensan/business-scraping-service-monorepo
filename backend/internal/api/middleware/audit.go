@@ -102,6 +102,9 @@ func (rec *Recorder) Audit(next http.Handler) http.Handler {
 		if s := GetSessionFromContext(r.Context()); s != nil {
 			id := s.AdminID
 			e.AdminID, e.AdminName = &id, s.Username
+			if s.APIKeyID != nil {
+				e.AdminName = s.Username + " (API key: " + s.APIKeyName + ")"
+			}
 		}
 		e.Details = buildDetails(body, r.URL.RawQuery, cw.status, cw.body.Bytes())
 		rec.Record(r, e)
@@ -173,6 +176,8 @@ var routes = map[string]routeInfo{
 	"POST /system/trigger-scrape":                  {"system.trigger_scrape", "Started a scrape run", ""},
 	"POST /admins":                                 {"admin.create", "Added admin", "admin"},
 	"PATCH /admins/{id}":                           {"admin.update", "Changed admin", "admin"},
+	"POST /api-keys":                               {"apikey.create", "Created API key", "api_key"},
+	"DELETE /api-keys/{id}":                        {"apikey.revoke", "Revoked API key", "api_key"},
 	"GET /export/csv":                              {"export.csv", "Exported leads (CSV)", ""},
 	"GET /export/wa-contacts":                      {"export.whatsapp", "Exported WhatsApp contacts", ""},
 }
@@ -220,6 +225,10 @@ func describe(method, route string, reqBody, respBody []byte) *model.AuditEntry 
 			e.Summary = "Deactivated admin"
 		case str("password") != "":
 			e.Summary = "Reset admin password"
+		}
+	case "apikey.create":
+		if n := str("name"); n != "" {
+			e.Summary += ": " + n
 		}
 	case "system.places_budget":
 		if v, ok := in["daily_budget"].(float64); ok {

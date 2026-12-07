@@ -12,7 +12,7 @@
     Settings, 
     X,
     PanelLeftClose,
-    PanelLeftOpen, Trophy, History, ChevronDown, Plus
+    PanelLeftOpen, Trophy, History, ChevronDown, Plus, Bot
   } from 'lucide-svelte';
 
   const navItems = [
@@ -23,6 +23,7 @@
     { label: 'Scoring', href: '/scoring', icon: Trophy },
     { label: 'Audit log', href: '/audit', icon: History },
     { label: 'Export', href: '/export', icon: Download },
+    { label: 'AI Connect', href: '/ai', icon: Bot },
     { label: 'Settings', href: '/settings', icon: Settings },
   ];
 

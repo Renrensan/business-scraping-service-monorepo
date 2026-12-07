@@ -2,46 +2,46 @@ name: business-scraping-service
 
 services:
   postgresdb:
-    container_name: bizscrape_pgdb
+    container_name: momos_pgdb
     image: postgres:16-alpine
     restart: on-failure
     environment:
       POSTGRES_USER: ${DB_USER:-postgres}
       POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
-      POSTGRES_DB: ${DB_NAME:-bizscrape_db}
+      POSTGRES_DB: ${DB_NAME:-momos_db}
     ports:
       - "5434:5432"
     volumes:
-      - bizscrape_postgres_data:/var/lib/postgresql/data
+      - momos_postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres} -d ${DB_NAME:-bizscrape_db}"]
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres} -d ${DB_NAME:-momos_db}"]
       interval: 5s
       timeout: 5s
       retries: 5
     networks:
-      - bizscrape_network
+      - momos_network
 
   redis:
-    container_name: bizscrape_redis
+    container_name: momos_redis
     image: redis:alpine
     restart: always
     command: ["redis-server", "--appendonly", "yes", "--loglevel", "warning"]
     ports:
       - "6380:6379"
     volumes:
-      - bizscrape_redis_data:/data
+      - momos_redis_data:/data
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
       timeout: 5s
       retries: 5
     networks:
-      - bizscrape_network
+      - momos_network
 
 networks:
-  bizscrape_network:
+  momos_network:
     driver: bridge
 
 volumes:
-  bizscrape_postgres_data:
-  bizscrape_redis_data:
+  momos_postgres_data:
+  momos_redis_data:

@@ -13,8 +13,8 @@ import (
 )
 
 const (
-	sessionKeyPrefix   = "bizscrape:session:"
-	userSessionsPrefix = "bizscrape:user_sessions:"
+	sessionKeyPrefix   = "momos:session:"
+	userSessionsPrefix = "momos:user_sessions:"
 	DefaultSessionTTL  = 24 * time.Hour
 )
 

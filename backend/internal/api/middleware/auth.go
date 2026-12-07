@@ -16,7 +16,7 @@ import (
 const SessionContextKey contextKey = "session_data"
 
 // SessionCookieName is the cookie that carries the session token.
-const SessionCookieName = "bizscrape_session"
+const SessionCookieName = "momos_session"
 
 // AuthMiddleware accepts a login session (cookie or Bearer token) or an API key (Bearer bsk_...).
 // API keys act as the admin who created them, limited by service.APIKeyAllows.

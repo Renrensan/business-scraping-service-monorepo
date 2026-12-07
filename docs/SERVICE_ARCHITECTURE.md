@@ -84,12 +84,12 @@ Redis handles volatile, high-speed state, task queuing, rate budgeting, and auth
 
 | Key / Data Structure | Type | Purpose | TTL |
 | :--- | :--- | :--- | :--- |
-| `bizscrape:session:<token>` | `String (JSON)` | Active admin session payload (`admin_id`, `username`, `email`) | 24 Hours |
-| `bizscrape:user_sessions:<admin_id>` | `Set (Tokens)` | Tracks active tokens per user for global logout / revocation | 7 Days |
-| `bizscrape:quota:daily:<YYYY-MM-DD>` | `Integer (INCR)`| Atomic daily external API counter. Enforces free tier limit (e.g. max 160 calls/day) | 24 Hours |
-| `bizscrape:seen:places` | `Set (Place IDs)`| Deduplication index to prevent duplicate scraping & website crawls | Persistent |
-| `bizscrape:queue:scrape` | `List (FIFO)` | Scrape target queue (cities & categories) for batch worker pool | Ephemeral |
-| `bizscrape:queue:enrich` | `List (FIFO)` | Discovered websites awaiting email & social enrichment | Ephemeral |
+| `momos:session:<token>` | `String (JSON)` | Active admin session payload (`admin_id`, `username`, `email`) | 24 Hours |
+| `momos:user_sessions:<admin_id>` | `Set (Tokens)` | Tracks active tokens per user for global logout / revocation | 7 Days |
+| `momos:quota:daily:<YYYY-MM-DD>` | `Integer (INCR)`| Atomic daily external API counter. Enforces free tier limit (e.g. max 160 calls/day) | 24 Hours |
+| `momos:seen:places` | `Set (Place IDs)`| Deduplication index to prevent duplicate scraping & website crawls | Persistent |
+| `momos:queue:scrape` | `List (FIFO)` | Scrape target queue (cities & categories) for batch worker pool | Ephemeral |
+| `momos:queue:enrich` | `List (FIFO)` | Discovered websites awaiting email & social enrichment | Ephemeral |
 
 ### 3.2. PostgreSQL Architecture (Port `5434`)
 PostgreSQL functions as the permanent, indexed lead lake:
@@ -124,7 +124,7 @@ sequenceDiagram
         Worker->>Google: Fetch Listings (Direct Web Scraper OR Places API New)
         Google-->>Worker: Raw Place Profiles (Name, Phone, Address, Website, Rating)
         Worker->>DB: Upsert into business_leads (ON CONFLICT DO UPDATE)
-        Worker->>Redis: Push website URLs to bizscrape:queue:enrich
+        Worker->>Redis: Push website URLs to momos:queue:enrich
         Worker->>Redis: INCR daily quota counter
     end
 
@@ -164,7 +164,7 @@ Following the design established in `paradapp/paradapp-admin-dashboard`:
 flowchart LR
     subgraph AuthFlow["Single-User Session Authentication Flow"]
         ClientReq["Dashboard Request"] --> CookieCheck{"HttpOnly Cookie or Bearer Token?"}
-        CookieCheck -- "Found" --> RedisLookup["Query Redis bizscrape:session:<token>"]
+        CookieCheck -- "Found" --> RedisLookup["Query Redis momos:session:<token>"]
         RedisLookup -- "Active Session" --> Touch["Update TTL & Last Active"]
         Touch --> Allow["Inject Context & Serve Request"]
         CookieCheck -- "Missing" --> Deny["401 Unauthorized"]
@@ -219,7 +219,7 @@ flowchart LR
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
-│  [Logo] BizScrape Pro        [🔍 Search Leads / Jobs...]            [Admin (Online) ▼] │
+│  [Logo] MŌMOS        [🔍 Search Leads / Jobs...]            [Admin (Online) ▼] │
 ├──────────────┬─────────────────────────────────────────────────────────────────────────┤
 │ 📊 Overview  │  [ Total Leads ]   [ Enriched Emails ]   [ Phone Reach ]  [ Daily Quota]│
 │ 🏢 Leads DB  │     14,820              9,450 (63.7%)        13,210 (89%)     142/160   │

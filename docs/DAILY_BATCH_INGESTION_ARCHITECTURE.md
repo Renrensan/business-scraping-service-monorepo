@@ -46,16 +46,16 @@ Instead of triggering live external requests to Google on every user dashboard i
 ## 3. Storage Layer Roles: PostgreSQL & Redis
 
 ### 3.1. Redis Role: Queue, Rate Budget, and Deduplication
-1. **Daily Quota Budgeting (`bizscrape:quota:daily:<YYYY-MM-DD>`)**:
+1. **Daily Quota Budgeting (`momos:quota:daily:<YYYY-MM-DD>`)**:
    - Atomic Redis counter (`INCR`) with 24-hour TTL.
    - If configured to use Google Places API, the system automatically stops ingestion when the daily budget (e.g. 160 calls/day) is reached to guarantee **zero overage charges**.
-2. **Deduplication Set (`bizscrape:seen:places`)**:
+2. **Deduplication Set (`momos:seen:places`)**:
    - Tracks already scraped `place_id` hashes to prevent redundant website crawling or duplicate network traffic.
 3. **Asynchronous Job Queues**:
-   - `bizscrape:queue:scrape` — List of target keywords/locations waiting to be extracted.
-   - `bizscrape:queue:enrich` — List of discovered website URLs waiting for email/social parsing.
+   - `momos:queue:scrape` — List of target keywords/locations waiting to be extracted.
+   - `momos:queue:enrich` — List of discovered website URLs waiting for email/social parsing.
 4. **Single-User Session Store**:
-   - `bizscrape:session:<token>` — Fast 24-hour admin session management.
+   - `momos:session:<token>` — Fast 24-hour admin session management.
 
 ### 3.2. PostgreSQL Role: Permanent Relational Lead Lake
 - **Table `business_leads`**:

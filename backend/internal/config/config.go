@@ -59,11 +59,11 @@ func LoadConfig() (*Config, error) {
 	logLevel := cleanStr(getEnv("LOG_LEVEL", "debug"))
 	logFormat := cleanStr(getEnv("LOG_FORMAT", "text"))
 
-	dbURL := cleanStr(getEnv("DATABASE_URL", "postgres://postgres:postgres@127.0.0.1:5434/bizscrape_db?sslmode=disable"))
+	dbURL := cleanStr(getEnv("DATABASE_URL", "postgres://postgres:postgres@127.0.0.1:5434/momos_db?sslmode=disable"))
 	redisURL := cleanStr(getEnv("REDIS_URL", "redis://127.0.0.1:6380"))
 	frontendURL := cleanStr(getEnv("FRONTEND_URL", "http://localhost:5173"))
 
-	superAdminEmail := cleanStr(getEnv("SUPERADMIN_EMAIL", "admin@bizscrape.local"))
+	superAdminEmail := cleanStr(getEnv("SUPERADMIN_EMAIL", "admin@momos.local"))
 	superAdminUsername := cleanStr(getEnv("SUPERADMIN_USERNAME", "admin"))
 	superAdminPassword := cleanStr(getEnv("SUPERADMIN_PASSWORD", "Admin12345!"))
 

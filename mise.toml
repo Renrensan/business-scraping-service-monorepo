@@ -13,7 +13,7 @@ run = "docker info >/dev/null 2>&1 || (echo 'Docker is not running' && exit 1)"
 # Local DB & Redis Run (using Docker)
 [tasks.db-run-dev]
 description = "Run Postgres DB and Redis using Docker from docker-compose"
-run = "docker start bizscrape_pgdb bizscrape_redis 2>/dev/null || docker-compose up -d postgresdb redis"
+run = "docker start momos_pgdb momos_redis 2>/dev/null || docker-compose up -d postgresdb redis"
 depends = ["check-docker"]
 
 [tasks.db-stop]

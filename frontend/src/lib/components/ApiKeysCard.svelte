@@ -3,7 +3,10 @@
   import { api } from '$lib/api/client';
   import { toast } from 'svelte-sonner';
   import type { ApiKey, ApiKeyAccess, CreatedApiKey } from '$lib/types';
-  import { KeySquare, Plus, Copy, Check, Ban } from 'lucide-svelte';
+  import { KeySquare, Plus, Copy, Check, Ban, FileText } from 'lucide-svelte';
+
+  /** Builds the AI setup document with a given key filled in (AI Connect page). */
+  let { setupFor }: { setupFor?: (key: string) => string } = $props();
 
   const EXPIRY_OPTIONS = [
     { days: 30, label: '30 days' },
@@ -65,6 +68,18 @@
     }
   }
 
+  async function copySetup() {
+    if (!created || !setupFor) return;
+    const text = setupFor(created.key);
+    if (!text) return;
+    try {
+      await navigator.clipboard.writeText(text);
+      toast.success('AI setup with this key copied');
+    } catch {
+      toast.error("Couldn't copy: use Copy AI setup above and paste the key in by hand");
+    }
+  }
+
   async function revoke(k: ApiKey) {
     if (!confirm(`Revoke "${k.name}"? Anything using it stops working at once. This can't be undone.`)) return;
     try {
@@ -123,7 +138,13 @@
           {#if copied}<Check class="w-3.5 h-3.5" /> Copied{:else}<Copy class="w-3.5 h-3.5" /> Copy{/if}
         </button>
       </div>
-      <div class="text-zinc-400">Use it as a bearer token, e.g. look up the lead behind a WhatsApp number:</div>
+      {#if setupFor}
+        <button onclick={copySetup} class="px-3 py-2 rounded-xl border border-emerald-800 text-emerald-200 hover:text-white font-semibold flex items-center gap-1.5 cursor-pointer">
+          <FileText class="w-3.5 h-3.5" /> Copy AI setup with this key
+        </button>
+        <div class="text-zinc-500">Pastes as one document with the key filled in: give it to the AI. Anyone who reads it can use the key, so give it only to the AI.</div>
+      {/if}
+      <div class="text-zinc-400">Or use it as a bearer token, e.g. look up the lead behind a WhatsApp number:</div>
       <pre class="px-3 py-2 bg-black border border-zinc-800 rounded-xl text-zinc-300 overflow-x-auto">curl -H "Authorization: Bearer {created.prefix}…" \
   "{apiBase}/businesses?phone=6281234567890"</pre>
       <button onclick={() => (created = null)} class="px-3 py-1.5 rounded-lg bg-zinc-900 text-zinc-300 cursor-pointer">I've saved it</button>
